@@ -1,0 +1,100 @@
+============================================================================
+     MINI-COURIER PLANNER: INTELLIGENT LOGISTICS OPTIMIZER
+     Student : Trijal Garg (Roll No: 2501010072)
+     Course  : Design & Analysis of Algorithms (ETCCDA302)
+     Faculty : Dr. Shweta Agarwal | K.R. Mangalam University
+     Dataset : Gurugram sample network
+============================================================================
+
+--- Customer Delivery Network (Adjacency List) ---
+  [0] Central_Hub(0)     -> Sector_14(1) (4.0 km), MG_Road(3) (6.5 km), Sohna_Road(5) (8.0 km)
+  [1] Sector_14(1)       -> Central_Hub(0) (4.0 km), Cyber_City(2) (5.0 km), Udyog_Vihar(6) (3.5 km)
+  [2] Cyber_City(2)      -> Sector_14(1) (5.0 km), MG_Road(3) (2.5 km), Udyog_Vihar(6) (3.0 km)
+  [3] MG_Road(3)         -> Central_Hub(0) (6.5 km), Cyber_City(2) (2.5 km), Golf_Course(4) (4.0 km), Sohna_Road(5) (7.0 km)
+  [4] Golf_Course(4)     -> MG_Road(3) (4.0 km), Sohna_Road(5) (5.5 km)
+  [5] Sohna_Road(5)      -> Central_Hub(0) (8.0 km), Golf_Course(4) (5.5 km), MG_Road(3) (7.0 km)
+  [6] Udyog_Vihar(6)     -> Sector_14(1) (3.5 km), Cyber_City(2) (3.0 km)
+
+============================================================================
+PHASE 2A: PACKAGE PRIORITIZATION (MERGE SORT - DIVIDE & CONQUER)
+Sorting Rule: Earliest Deadline FIRST. If deadlines tie -> Highest Density FIRST.
+============================================================================
+ID     Destination        Weight(kg)   Value    Deadline(m)   Val/Wt Density
+----------------------------------------------------------------------------
+P03    MG_Road(3)         2            26       30            13.0
+P01    Sector_14(1)       3            30       45            10.0
+P06    Cyber_City(2)      5            65       60            13.0
+P02    Cyber_City(2)      4            48       60            12.0
+P04    Golf_Course(4)     5            55       75            11.0
+P05    Sohna_Road(5)      6            50       90            8.33
+P07    Udyog_Vihar(6)     7            63       120           9.0
+
+============================================================================
+PHASE 2B: OPTIMAL BOX FILLING (0/1 KNAPSACK DYNAMIC PROGRAMMING)
+Van Maximum Payload Limit = 15 kg
+============================================================================
+
+DP State Table dp[i][w] (Rows: Parcels, Cols: Capacity 0 to 15 kg):
+Parcel |   0   1   2   3   4   5   6   7   8   9  10  11  12  13  14  15
+------------------------------------------------------------------------
+None   |   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+P03    |   0   0  26  26  26  26  26  26  26  26  26  26  26  26  26  26
+P01    |   0   0  26  30  30  56  56  56  56  56  56  56  56  56  56  56
+P06    |   0   0  26  30  30  65  65  91  95  95 121 121 121 121 121 121
+P02    |   0   0  26  30  48  65  74  91  95 113 121 139 143 143 169 169
+P04    |   0   0  26  30  48  65  74  91  95 113 121 139 146 150 169 176
+P05    |   0   0  26  30  48  65  74  91  95 113 121 139 146 150 169 176
+P07    |   0   0  26  30  48  65  74  91  95 113 121 139 146 150 169 176
+
+[+] Maximum Priority Score Achieved : 176 points
+[+] Total Packed Weight             : 15 / 15 kg (0 kg spare)
+[+] Selected Parcels for Trip 1     : ['P03', 'P01', 'P06', 'P04']
+[-] Deferred to Trip 2 (Backlog)    : ['P02', 'P05', 'P07']
+
+* WHY WERE P02, P05, AND P07 DEFERRED? (Viva Question!)
+  Combining P06 (65 pts, 5kg) + P04 (55 pts, 5kg) provides 120 points for 10kg.
+  Together with P03 (26 pts, 2kg) + P01 (30 pts, 3kg), they yield 176 points
+  filling the 15 kg van to 100% capacity and beating all other combinations!
+
+============================================================================
+PHASE 3A: SHORTEST ROAD PATHS (DIJKSTRA'S ALGORITHM WITH MIN-HEAP)
+Finding the fastest road distance from Central Hub (Node 0) to all locations:
+============================================================================
+  To Sector_14(1)    :  4.0 km | Shortest Road: Central_Hub(0) -> Sector_14(1)
+  To Cyber_City(2)   :  9.0 km | Shortest Road: Central_Hub(0) -> Sector_14(1) -> Cyber_City(2)
+  To MG_Road(3)      :  6.5 km | Shortest Road: Central_Hub(0) -> MG_Road(3)
+  To Golf_Course(4)  : 10.5 km | Shortest Road: Central_Hub(0) -> MG_Road(3) -> Golf_Course(4)
+  To Sohna_Road(5)   :  8.0 km | Shortest Road: Central_Hub(0) -> Sohna_Road(5)
+  To Udyog_Vihar(6)  :  7.5 km | Shortest Road: Central_Hub(0) -> Sector_14(1) -> Udyog_Vihar(6)
+
+============================================================================
+PHASE 3B: FINAL DELIVERY ROUTE (NEAREST-NEIGHBOR TSP + 2-OPT REFINEMENT)
+============================================================================
+Required Customer Stops  : ['Sector_14(1)', 'Cyber_City(2)', 'MG_Road(3)', 'Golf_Course(4)']
+Nearest-Neighbor Sequence: Central_Hub(0) -> Sector_14(1) -> Cyber_City(2) -> MG_Road(3) -> Golf_Course(4) -> Central_Hub(0) (26.00 km)
+2-Opt Refinement Status  : Initial Greedy route is already 2-Opt Optimal (26.00 km)
+Turn-by-Turn Road Route  : Central_Hub(0) -> Sector_14(1) -> Cyber_City(2) -> MG_Road(3) -> Golf_Course(4) -> MG_Road(3) -> Central_Hub(0)
+Total Road Distance      : 26.00 km
+
+DEADLINE COMPLIANCE CHECK (Van Speed = 30 km/h):
+  ID     Stop                Arrive(m)  Deadline(m)   Safety Margin  Status
+  ----------------------------------------------------------------------
+  P03    MG_Road(3)               23.0           30           7.0 m   ON TIME
+  P01    Sector_14(1)              8.0           45          37.0 m   ON TIME
+  P06    Cyber_City(2)            18.0           60          42.0 m   ON TIME
+  P04    Golf_Course(4)           31.0           75          44.0 m   ON TIME
+  -> Compliance: 4/4 parcels (100.0%) arrived on time!
+
+============================================================================
+PHASE 4: PERFORMANCE BENCHMARKS (SMALL, MEDIUM, LARGE, X-LARGE)
+============================================================================
+(Recorded over 3 repeats; lowest execution time reported in milliseconds)
+Dataset  |     N     W    V    K |  MergeSort    Knap-2D    Knap-1D   Dijkstra     NN-TSP |  Total(ms)
+---------------------------------------------------------------------------------------------------------
+Small    |    50   100   25   12 |      0.209      0.515      0.218      0.030      0.356 |      1.111
+Medium   |   250   300   75   53 |      1.533      8.640      4.122      0.133      4.341 |     14.647
+Large    |   600   500  150   94 |      4.414     41.271     18.111      0.158     23.750 |     69.594
+X-Large  |  1200   800  250  169 |     11.113    144.826     60.661      0.520     60.246 |    216.705
+
+[All Verification Tests Passed: MergeSort == Ground Truth, 2D DP == 1D DP, Valid Tours]
+[Data Saved] 'results\benchmark_results.csv'
